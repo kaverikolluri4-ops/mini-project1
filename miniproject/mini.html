@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Student Marksheet</title>
+
+<style>
+body {
+    background-color: rgb(70, 69, 69);
+    text-align: center;
+    max-width: 800px;
+    margin: auto;
+    border: 1px solid black;
+    padding: 20px;
+}
+
+h6 { margin: 8px 0; }
+
+.pass { color: green; font-weight: bold; }
+.fail { color: red; font-weight: bold; }
+.gradeBox { font-weight: bold; }
+
+.subject-pass { background: #e6ffea; }
+.subject-mid  { background: #fff6e6; }
+.subject-low  { background: #ffe6e6; }
+
+.progress-wrap {
+    width:100%;
+    background:#ddd;
+    height:18px;
+    border-radius:9px;
+    overflow:hidden;
+    margin-top:6px;
+}
+.progress-bar {
+    height:100%;
+    width:0%;
+    background: green;
+    transition: width 600ms ease;
+}
+
+.warning {
+    color:#8b0000;
+    font-weight:bold;
+    margin-top:10px;
+    display:none;
+}
+
+@media print {
+body * { visibility: hidden; }
+#results, #results * { visibility: visible; }
+#results {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+}
+}
+</style>
+</head>
+
+<body>
+
+<h1>Matrusri Engineering College</h1>
+<hr>
+<h2>Students Marks Sheet</h2>
+
+<h6>STUDENT NAME: <input id="name" type="text"></h6>
+<h6>ROLL NO: <input id="red" type="number"></h6>
+<h6>YEAR: <input id="blue" type="number"></h6>
+<h6>SECTION: <input id="orange" type="text"></h6>
+
+<hr>
+<h3>SUBJECT MARKS</h3>
+
+<h4>DLD: <input id="green" type="number"> /100</h4>
+<h4>SACP: <input id="white" type="number"> /100</h4>
+<h4>M3: <input id="grey" type="number"> /100</h4>
+<h4>DBMS: <input id="saffron" type="number"> /100</h4>
+<h4>EITK: <input id="violet" type="number"> /100</h4>
+<h4>ETCE: <input id="black" type="number"> /100</h4>
+<h4>EDC: <input id="purple" type="number"> /100</h4>
+
+<button type="button" onclick="getResults()">Get Results</button>
+<button  type="button" onclick="clearFields()">Clear</button>
+
+<hr>
+
+<div id="results" style="display:none; background:white; padding:20px; margin-top:20px;">
+<h2>Student Results</h2>
+
+<p><b>Name:</b> <span id="r_name"></span></p>
+<p><b>Roll:</b> <span id="r_roll"></span></p>
+<p><b>Year:</b> <span id="r_year"></span></p>
+<p><b>Section:</b> <span id="r_sec"></span></p>
+
+<hr>
+
+<table border="1" width="100%" style="border-collapse:collapse;">
+<tr style="background:aqua;">
+<th>Subject</th><th>Marks</th><th>Grade</th>
+</tr>
+
+<tr id="row_dld"><td>DLD</td><td id="r_dld"></td><td id="g_dld"></td></tr>
+<tr id="row_sacp"><td>SACP</td><td id="r_sacp"></td><td id="g_sacp"></td></tr>
+<tr id="row_m3"><td>M3</td><td id="r_m3"></td><td id="g_m3"></td></tr>
+<tr id="row_dbms"><td>DBMS</td><td id="r_dbms"></td><td id="g_dbms"></td></tr>
+<tr id="row_eitk"><td>EITK</td><td id="r_eitk"></td><td id="g_eitk"></td></tr>
+<tr id="row_etce"><td>ETCE</td><td id="r_etce"></td><td id="g_etce"></td></tr>
+<tr id="row_edc"><td>EDC</td><td id="r_edc"></td><td id="g_edc"></td></tr>
+
+<tr><th>Total</th><th id="r_total"></th></tr>
+<tr><th>Percentage</th><th id="r_percent"></th></tr>
+<tr><th>Status</th><th id="r_status"></th></tr>
+<tr><th>Overall Grade</th><th id="r_overall"></th></tr>
+</table>
+
+<div class="progress-wrap">
+<div id="progressBar" class="progress-bar"></div>
+</div>
+
+<div id="failWarning" class="warning">
+⚠ Student has failed in one or more subjects.
+</div>
+
+<br>
+<button onclick="window.print()">Print / Download PDF</button>
+</div>
+
+<script>
+
+function clearFields() {
+document.querySelectorAll("input").forEach(input => input.value = "");
+document.getElementById("results").style.display = "none";
+}
+
+function grade(marks) {
+if (marks >=90) return 'A';
+else if (marks >=80) return 'B';
+else if (marks >=70) return 'C';
+else if (marks >=60) return 'D';
+else if (marks >=50) return 'E';
+else return 'F';
+}
+
+function passFail(arr) {
+return arr.every(m => m >= 35) ? "PASS" : "FAIL";
+}
+
+function overallGrade(percent) {
+if (percent >=90) return "A";
+else if (percent >=80) return "B";
+else if (percent >=70) return "C";
+else if (percent >=60) return "D";
+else if (percent >=50) return "E";
+else return "F";
+}
+
+function setSubjectRowStyle(rowId, marks) {
+let row = document.getElementById(rowId);
+row.className="";
+if (marks >=50) row.classList.add("subject-pass");
+else if (marks >=35) row.classList.add("subject-mid");
+else row.classList.add("subject-low");
+}
+
+function getResults() {
+
+let name = document.getElementById("name").value;
+let roll = document.getElementById("red").value;
+let year = document.getElementById("blue").value;
+let sec = document.getElementById("orange").value;
+
+let DLD = Number(document.getElementById("green").value) || 0;
+let SACP = Number(document.getElementById("white").value) || 0;
+let M3 = Number(document.getElementById("grey").value) || 0;
+let DBMS = Number(document.getElementById("saffron").value) || 0;
+let EITK = Number(document.getElementById("violet").value) || 0;
+let ETCE = Number(document.getElementById("black").value) || 0;
+let EDC = Number(document.getElementById("purple").value) || 0;
+
+let total = DLD+SACP+M3+DBMS+EITK+ETCE+EDC;
+let percent = (total/700)*100;
+
+document.getElementById("r_name").innerText = name;
+document.getElementById("r_roll").innerText = roll;
+document.getElementById("r_year").innerText = year;
+document.getElementById("r_sec").innerText = sec;
+
+let subjects = [
+["dld", DLD],
+["sacp", SACP],
+["m3", M3],
+["dbms", DBMS],
+["eitk", EITK],
+["etce", ETCE],
+["edc", EDC]
+];
+
+subjects.forEach(sub => {
+document.getElementById("r_"+sub[0]).innerText = sub[1];
+document.getElementById("g_"+sub[0]).innerText = grade(sub[1]);
+setSubjectRowStyle("row_"+sub[0], sub[1]);
+});
+
+document.getElementById("r_total").innerText = total+"/700";
+
+let status = passFail([DLD,SACP,M3,DBMS,EITK,ETCE,EDC]);
+document.getElementById("r_status").innerText = status;
+document.getElementById("r_status").className = status==="PASS"?"pass":"fail";
+
+if(status==="PASS"){
+document.getElementById("r_percent").innerText = percent.toFixed(2)+"%";
+document.getElementById("failWarning").style.display="none";
+}else{
+document.getElementById("r_percent").innerText = "-";
+document.getElementById("failWarning").style.display="block";
+}
+
+let overall = overallGrade(percent);
+document.getElementById("r_overall").innerText = overall;
+
+document.getElementById("progressBar").style.width = percent+"%";
+
+document.getElementById("results").style.display="block";
+}
+
+</script>
+
+</body>
+</html>
